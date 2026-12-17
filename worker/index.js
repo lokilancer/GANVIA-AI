@@ -61,7 +61,7 @@ export default {
     if (declaredLength > MAX_BODY_BYTES) return json({ error: "Request body is too large." }, 413, headers);
 
     const apiKey = request.headers.get("X-GANVIA-Provider-Key");
-    if (!apiKey || apiKey.length > 512 || /[\\r\\n]/.test(apiKey)) {
+    if (!apiKey || apiKey.length > 512 || /[\r\n]/.test(apiKey)) {
       return json({ error: "Add your provider API key to send a request." }, 401, headers);
     }
 
