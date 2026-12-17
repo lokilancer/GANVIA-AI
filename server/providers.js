@@ -8,7 +8,7 @@ async function readJson(response) {
   try { return await response.json(); } catch { return {}; }
 }
 
-export async function sendToProvider({ provider, model, messages, apiKey }) {
+export async function sendToProvider({ provider, model, messages, apiKey, appUrl = "https://lokilancer.github.io/GANVIA-AI/" }) {
   let response;
   if (provider === "gemini") {
     const contents = messages.filter((m) => m.role !== "system").map((m) => ({
@@ -57,7 +57,7 @@ export async function sendToProvider({ provider, model, messages, apiKey }) {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
-      ...(provider === "openrouter" ? { "HTTP-Referer": process.env.APP_URL || "https://lokilancer.github.io/GANVIA-AI/", "X-Title": "GANVIA AI" } : {}),
+      ...(provider === "openrouter" ? { "HTTP-Referer": appUrl, "X-Title": "GANVIA AI" } : {}),
     },
     body: JSON.stringify({ model, messages, temperature: 0.7 }),
     signal: AbortSignal.timeout(60_000),
