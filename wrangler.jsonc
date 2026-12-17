@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ganvia-ai-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://lokilancer.github.io",
+    "APP_URL": "https://lokilancer.github.io/GANVIA-AI/"
+  }
+}
