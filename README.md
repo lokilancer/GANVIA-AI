@@ -9,30 +9,39 @@ GANVIA AI is an open-source AI workspace for connecting user-owned AI providers,
 - Chat interface wired to a configurable GANVIA API endpoint.
 - Provider/model selector and an API-key field held in page memory only.
 - Backend prototype supports OpenAI, OpenRouter, Anthropic, and Gemini.
+- Cloudflare Workers entrypoint is prepared; it is not deployed yet.
 - Models, image studio, account features, and plugin execution remain under development.
 
-## Live chat configuration
+## Hosting plan: Cloudflare Workers Free
 
-The GitHub Pages frontend cannot run the Node.js backend. The backend must first be deployed to a trusted HTTPS Node.js host.
+The backend is prepared for Cloudflare Workers. The intended hosting tier is the **Free plan only**. Do not enable paid services, Workers Paid, paid add-ons, or a paid trial. If the dashboard asks for payment details or a plan upgrade to continue, stop and do not proceed.
 
-After deployment, add a **GitHub Actions repository variable** named `VITE_API_BASE_URL` with the backend's base URL (for example, `https://your-api.example`, without a trailing slash). The Pages workflow injects this public URL at build time. Do not put provider API keys in GitHub variables or repository files.
+The frontend remains on GitHub Pages. The Worker configuration is in `wrangler.jsonc`; its default allowed website origin is `https://lokilancer.github.io`.
 
-In the chat page, users select a supported provider, enter their own model name and API key, and send a message. The key is held only in the current page's memory and sent in the `X-GANVIA-Provider-Key` header to the configured GANVIA backend. The backend then forwards the request to the selected AI provider. This means the backend operator and its hosting infrastructure are in the request path; do not describe this prototype as end-to-end private or production-ready.
+### Deploy the Worker (manual, after you authorize Cloudflare)
 
-**Do not use valuable production API keys until the backend has authentication, stronger abuse protection, and a reviewed deployment.** The current backend has basic origin allowlisting and IP-based rate limiting, but no user accounts or per-user quotas.
+1. Install Node.js 22 or later.
+2. In a terminal at the repository root, run `npm install`.
+3. Run `npx wrangler login` and authorize the Cloudflare account in the browser.
+4. Confirm the Cloudflare account is on the Free plan and do not add paid services.
+5. Run `npm run worker:deploy`.
+6. Copy the resulting Worker URL (usually `https://ganvia-ai-api.<your-subdomain>.workers.dev`).
+7. In GitHub repository Settings → Secrets and variables → Actions → Variables, create `VITE_API_BASE_URL` with that Worker URL, without a trailing slash.
+8. Re-run the GitHub Pages workflow.
 
-## Backend API
+No provider API key is required for deploying the Worker. Each person enters their own provider key in the chat page.
 
-Install dependencies and run locally:
+**Do not share Cloudflare passwords, login codes, or API tokens in chat.** Do not create a paid account or provide payment details for this setup.
 
-```bash
-npm install
-npm run server
-```
+## Important limits and security status
 
-Set environment variables in the hosting environment:
-- `PORT` (optional; defaults to `8787`)
-- `ALLOWED_ORIGINS` (comma-separated allowed website origins; for local development use `http://localhost:5173`)
+- The Worker accepts user-supplied provider keys in the `X-GANVIA-Provider-Key` header and forwards requests to the selected provider. The key is not intentionally written to a database or logged by this code, but it passes through the GANVIA backend and its hosting infrastructure. This is not end-to-end private.
+- The Worker has origin checks and request-size/schema validation. CORS/origin checks are not authentication and do not prevent direct requests from scripts or command-line clients.
+- This prototype does **not** yet have user accounts, per-user quotas, durable rate limiting, or a verified anti-abuse challenge. Do not treat it as production-ready or expose valuable provider keys until those controls are added and reviewed.
+- Free hosting does not mean provider API calls are free. OpenAI, Gemini, Anthropic, OpenRouter, and other providers may charge separately according to their own terms and usage.
+- Cloudflare's Free plan has usage limits. Keep the project within the current published Free limits; no paid upgrade is part of this project.
+
+## Worker API
 
 Health check: `GET /health`
 
@@ -50,23 +59,33 @@ Example request body:
 
 Send the user's provider key in the `X-GANVIA-Provider-Key` header. Supported provider IDs: `openai`, `openrouter`, `anthropic`, and `gemini`.
 
-## Run the frontend locally
+## Local development
+
+Frontend:
 
 ```bash
 npm install
 npm run dev
 ```
 
-For local live-chat testing, set `VITE_API_BASE_URL` in the Vite environment to your local backend URL and allow the local frontend origin in `ALLOWED_ORIGINS`.
+Worker local preview:
+
+```bash
+npm install
+npm run worker:dev
+```
+
+The legacy Express backend remains available for local experiments with `npm run server`; the deployed backend target is the Cloudflare Worker.
 
 ## Roadmap
 
-1. Secure backend deployment, authentication, and per-user abuse controls.
-2. Expand live provider and model support.
-3. Conversation history and user settings.
-4. Custom plugin SDK, permission system, builder, and marketplace.
-5. Image generation integrations.
-6. GANVIA VAULT browser extension for Chrome, Brave, and Firefox.
+1. Add and review free anti-abuse controls and per-user quotas before public production use.
+2. Deploy the Worker on Cloudflare Workers Free after account authorization.
+3. Expand live provider and model support.
+4. Conversation history and user settings.
+5. Custom plugin SDK, permission system, builder, and marketplace.
+6. Image generation integrations.
+7. GANVIA VAULT browser extension for Chrome, Brave, and Firefox.
 
 ## Security principles
 
@@ -79,7 +98,7 @@ For local live-chat testing, set `VITE_API_BASE_URL` in the Vite environment to 
 
 ## Technology
 
-React, Vite, JavaScript, Express, Zod, and Lucide icons.
+React, Vite, JavaScript, Cloudflare Workers, Express (local legacy backend), and Lucide icons.
 
 ## License
 
