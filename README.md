@@ -1,37 +1,86 @@
 # GANVIA AI
 **One Platform. Every Intelligence.**
 
-GANVIA AI is an open-source AI workspace built around user-owned provider credentials, AI conversations, model management, creative tools, and a custom plugin ecosystem.
+GANVIA AI is an open-source AI workspace for connecting user-owned AI providers, chatting with models, and eventually extending workflows with custom plugins and creative tools.
 
 ## Current status
-The repository now contains the first React + Vite frontend foundation: dashboard, navigation, chat UI, API Hub prototype, plugin manager prototype, model and image-studio placeholders, and dark/light themes.
 
-**Important:** This is an early frontend prototype. It does not yet connect to live AI providers, persist credentials, provide authentication, or execute third-party plugins. Do not enter production API keys into the current prototype.
+- React + Vite dashboard with dark/light themes.
+- Chat interface wired to a configurable GANVIA API endpoint.
+- Provider/model selector and an API-key field held in page memory only.
+- Backend prototype supports OpenAI, OpenRouter, Anthropic, and Gemini.
+- Models, image studio, account features, and plugin execution remain under development.
 
-## Backend API (early prototype)\n\nThe `server/` folder contains a stateless Node.js API for OpenAI, OpenRouter, Anthropic, and Gemini chat requests. It accepts a user-supplied provider key in the `X-GANVIA-Provider-Key` request header, forwards the request to the selected fixed provider endpoint, and does not write the key to a database or log it. The backend includes origin allowlisting, request validation, a JSON body limit, security headers, request rate limiting, and provider error sanitisation.\n\n**Important:** GitHub Pages hosts only the frontend; it cannot run this Node server. The API must be deployed separately to a trusted HTTPS Node.js host before the live website can use it. This prototype does not yet include user accounts, persistent chat history, encrypted cloud key storage, or production-grade per-user quotas. Do not deploy it as an unrestricted public service.\n\n### Run the backend locally\n\n```bash\ncp .env.example .env\nnpm install\nnpm run server\n```\n\nThe health endpoint is `http://localhost:8787/health`. Chat requests use `POST /api/chat` with JSON `{ "provider": "openai", "model": "gpt-4o-mini", "messages": [{ "role": "user", "content": "Hello" }] }` and the user-owned key in `X-GANVIA-Provider-Key`. Supported providers: `openai`, `openrouter`, `anthropic`, and `gemini`.\n\n## Run the frontend locally
+## Live chat configuration
+
+The GitHub Pages frontend cannot run the Node.js backend. The backend must first be deployed to a trusted HTTPS Node.js host.
+
+After deployment, add a **GitHub Actions repository variable** named `VITE_API_BASE_URL` with the backend's base URL (for example, `https://your-api.example`, without a trailing slash). The Pages workflow injects this public URL at build time. Do not put provider API keys in GitHub variables or repository files.
+
+In the chat page, users select a supported provider, enter their own model name and API key, and send a message. The key is held only in the current page's memory and sent in the `X-GANVIA-Provider-Key` header to the configured GANVIA backend. The backend then forwards the request to the selected AI provider. This means the backend operator and its hosting infrastructure are in the request path; do not describe this prototype as end-to-end private or production-ready.
+
+**Do not use valuable production API keys until the backend has authentication, stronger abuse protection, and a reviewed deployment.** The current backend has basic origin allowlisting and IP-based rate limiting, but no user accounts or per-user quotas.
+
+## Backend API
+
+Install dependencies and run locally:
+
+```bash
+npm install
+npm run server
+```
+
+Set environment variables in the hosting environment:
+- `PORT` (optional; defaults to `8787`)
+- `ALLOWED_ORIGINS` (comma-separated allowed website origins; for local development use `http://localhost:5173`)
+
+Health check: `GET /health`
+
+Chat endpoint: `POST /api/chat`
+
+Example request body:
+
+```json
+{
+  "provider": "openai",
+  "model": "gpt-4o-mini",
+  "messages": [{ "role": "user", "content": "Hello" }]
+}
+```
+
+Send the user's provider key in the `X-GANVIA-Provider-Key` header. Supported provider IDs: `openai`, `openrouter`, `anthropic`, and `gemini`.
+
+## Run the frontend locally
+
 ```bash
 npm install
 npm run dev
 ```
 
+For local live-chat testing, set `VITE_API_BASE_URL` in the Vite environment to your local backend URL and allow the local frontend origin in `ALLOWED_ORIGINS`.
+
 ## Roadmap
-1. Frontend foundation (current)
-2. Authentication and secure, user-scoped credential backend
-3. Live AI chat, provider adapters, model selection and conversation history
-4. Custom plugin SDK, permission system, builder and marketplace
-5. Image generation integrations
-6. GANVIA VAULT browser extension for Chrome, Brave and Firefox
+
+1. Secure backend deployment, authentication, and per-user abuse controls.
+2. Expand live provider and model support.
+3. Conversation history and user settings.
+4. Custom plugin SDK, permission system, builder, and marketplace.
+5. Image generation integrations.
+6. GANVIA VAULT browser extension for Chrome, Brave, and Firefox.
 
 ## Security principles
+
 - Users supply their own API keys; no shared or pre-filled keys.
 - Never commit API keys, tokens, or `.env` files.
-- Production credentials must be encrypted and scoped to the authenticated user.
-- Browser extension credentials should be encrypted locally; synchronisation must be opt-in.
+- Do not store API keys in browser localStorage or cloud sync.
+- Production credentials require reviewed encryption and user-scoped access controls.
+- Browser extension credentials should be encrypted locally; sync must be opt-in.
 - Plugins require explicit permissions and isolated execution.
-- Never run arbitrary plugin code with unrestricted access.
 
 ## Technology
-React, Vite, JavaScript, Lucide icons and custom responsive CSS.
+
+React, Vite, JavaScript, Express, Zod, and Lucide icons.
 
 ## License
+
 MIT
