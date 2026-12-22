@@ -4,6 +4,16 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
+  "ratelimits": [
+    {
+      "name": "GANVIA_RATE_LIMITER",
+      "namespace_id": "1500318828",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
   "vars": {
     "ALLOWED_ORIGIN": "https://lokilancer.github.io",
     "APP_URL": "https://lokilancer.github.io/GANVIA-AI/"
