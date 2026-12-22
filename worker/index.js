@@ -2,7 +2,6 @@ import { sendToProvider } from "../server/providers.js";
 
 const DEFAULT_ORIGIN = "https://lokilancer.github.io";
 const MAX_BODY_BYTES = 32 * 1024;
-const RATE_LIMIT = 20;
 
 function corsHeaders(origin, allowedOrigin) {
   const headers = new Headers({
